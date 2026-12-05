@@ -1,0 +1,35 @@
+name: Vigilancia del servidor
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: vigilancia
+  cancel-in-progress: false
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar el servidor
+        id: comprobar
+        continue-on-error: true
+        run: node .github/vigilancia.mjs
+        env:
+          SUPABASE_URL: https://nljmdeakfivpxvmiqkxh.supabase.co
+          SUPABASE_PUBLICA: sb_publishable_FmXjg-j9FyxRazuuax6EOQ_t8luVYAc
+          INCIDENCIA_CLAVE_PRIVADA: ${{ secrets.INCIDENCIA_CLAVE_PRIVADA }}
+      - name: Guardar cambios
+        run: |
+          git config user.name "vigilancia-testeapp"
+          git config user.email "testeappgc@users.noreply.github.com"
+          git add -A incidencia.json .github/ultima-comprobacion.txt
+          git diff --cached --quiet || (git commit -m "Vigilancia: estado del servidor" && git push)
+      - name: Avisar si el servidor está caído
+        if: steps.comprobar.outcome == 'failure'
+        run: |
+          echo "El servidor de TesteApp no responde. Se ha publicado el aviso de incidencia."
+          exit 1

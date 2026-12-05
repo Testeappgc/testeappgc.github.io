@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Te han retado · TesteApp</title><link rel="stylesheet" href="../estilo.css"><meta name="robots" content="noindex"></head><body>
+<header><a href="../">TesteApp</a></header><main>
+<div id="caja" class="tarjeta"><p>Cargando el reto…</p></div>
+<p class="gris">Para aceptar un reto necesitas TesteApp, una cuenta y la suscripción (o los 7 días de prueba gratis).</p>
+</main><footer><a href="../privacidad.html">Privacidad</a> · <a href="../condiciones.html">Condiciones</a></footer>
+<script>
+// Si TesteApp está instalada, Android abre la app directamente y esta página no llega a verse.
+const SUPABASE = 'https://nljmdeakfivpxvmiqkxh.supabase.co', CLAVE = 'sb_publishable_FmXjg-j9FyxRazuuax6EOQ_t8luVYAc', PAQUETE = 'es.testeapp.app';
+const codigo = (new URLSearchParams(location.search).get('c') || location.hash.slice(1) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+const caja = document.getElementById('caja'), esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const play = 'https://play.google.com/store/apps/details?id=' + PAQUETE + '&referrer=' + encodeURIComponent('reto=' + codigo);
+const abrir = 'intent://testeappgc.github.io/reto/?c=' + codigo + '#Intent;scheme=https;package=' + PAQUETE + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+async function cargar() {
+  if (!codigo) { caja.innerHTML = '<h1>Reto no encontrado</h1><p>El enlace está incompleto. Pide a tu compañero que te lo vuelva a mandar.</p>'; return; }
+  try {
+    const r = await fetch(SUPABASE + '/rest/v1/rpc/ver_reto', { method: 'POST', headers: { apikey: CLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) });
+    const j = await r.json();
+    if (!r.ok || !j.existe) { caja.innerHTML = '<h1>Reto no encontrado</h1><p>Puede que el código no sea correcto. Pide a tu compañero que te lo vuelva a mandar.</p>'; return; }
+    const fin = new Date(j.caduca).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' });
+    caja.innerHTML = `<h1>${esc(j.creador || 'Un compañero')} te reta</h1>
+      <p><b>${j.preguntas} preguntas</b> · ${esc(j.titulo)}${j.minutos ? ` · ${j.minutos} minutos` : ''}</p>
+      <p class="gris">${j.caducado ? 'Este reto ya ha caducado.' : `Puedes aceptarlo hasta el ${fin}.`} ${j.participantes} ${j.participantes === 1 ? 'participante' : 'participantes'}.</p>
+      ${j.caducado ? '' : `<a class="boton" href="${abrir}">Abrir en TesteApp</a><a class="boton claro" href="${play}">Descargar TesteApp</a>`}`;
+  } catch (e) { caja.innerHTML = '<h1>No se pudo cargar el reto</h1><p>Comprueba tu conexión e inténtalo de nuevo.</p>'; }
+}
+cargar();
+</script></body></html>

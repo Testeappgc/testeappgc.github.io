@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu cuenta · PromoTest</title><link rel="stylesheet" href="estilo.css"><meta name="robots" content="noindex"></head><body>
+<header><a href="./">PromoTest</a></header><main id="m">
+<h1>Tu cuenta de PromoTest</h1><p>Abriendo…</p></main>
+<script>
+// Página a la que vuelven los correos de PromoTest: confirmar la cuenta y poner una contraseña nueva.
+const URL_SRV='https://nljmdeakfivpxvmiqkxh.supabase.co',CLAVE='sb_publishable_FmXjg-j9FyxRazuuax6EOQ_t8luVYAc';
+const h=new URLSearchParams(location.hash.slice(1)),m=document.getElementById('m'),tipo=h.get('type'),tok=h.get('access_token');
+history.replaceState(null,'',location.pathname);
+if(h.get('error_description'))m.innerHTML='<h1>El enlace no vale</h1><p>'+h.get('error_description').replace(/[<>&]/g,'').replace(/\+/g,' ')+'</p><p>Puede que haya caducado o que ya lo hayas usado. Vuelve a pedirlo desde la app.</p>';
+else if(tipo==='recovery'&&tok){m.innerHTML='<h1>Nueva contraseña</h1><p>Escribe tu nueva contraseña (mínimo 8 caracteres, con letras y números).</p><p><input id="p" type="password" autocomplete="new-password" style="width:100%;padding:12px;font-size:16px"></p><p><button id="b" style="padding:12px 20px;font-size:16px">Guardar</button></p><p id="r"></p>';
+ document.getElementById('b').onclick=async()=>{const p=document.getElementById('p').value,r=document.getElementById('r');
+  if(p.length<8||!/[A-Za-z]/.test(p)||!/\d/.test(p)){r.textContent='Mínimo 8 caracteres, con letras y números.';return;}
+  const x=await fetch(URL_SRV+'/auth/v1/user',{method:'PUT',headers:{apikey:CLAVE,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:p})}).catch(()=>null);
+  if(x&&x.ok)m.innerHTML='<h1>Contraseña cambiada</h1><p>Ya puedes volver a PromoTest y entrar con tu nueva contraseña.</p>';else r.textContent='No se pudo cambiar. Pide otro enlace desde la app.';};}
+else m.innerHTML='<h1>Cuenta confirmada</h1><p>¡Listo! Vuelve a PromoTest y entra con tu correo y tu contraseña.</p>';
+</script></body></html>

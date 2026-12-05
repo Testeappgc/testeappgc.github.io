@@ -26,7 +26,7 @@ jobs:
         run: |
           git config user.name "vigilancia-testeapp"
           git config user.email "testeappgc@users.noreply.github.com"
-          git add -A incidencia.json .github/ultima-comprobacion.txt
+          git add -A incidencia.json .github
           git diff --cached --quiet || (git commit -m "Vigilancia: estado del servidor" && git push)
       - name: Avisar si el servidor está caído
         if: steps.comprobar.outcome == 'failure'
